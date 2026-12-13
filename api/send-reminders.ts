@@ -1,9 +1,5 @@
-import { createRequire } from 'node:module'
 import { createClient } from '@supabase/supabase-js'
-import type webpushType from 'web-push'
-
-const require = createRequire(import.meta.url)
-const webpush = require('web-push') as typeof webpushType
+import { sendNotification, setVapidDetails } from 'web-push'
 
 interface UserRow {
   id: string
@@ -80,7 +76,7 @@ export async function GET(req: Request): Promise<Response> {
     )
   }
 
-  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate)
+  setVapidDetails(vapidSubject, vapidPublic, vapidPrivate)
   const admin = createClient(supabaseUrl, serviceRoleKey)
   const now = new Date()
 
@@ -154,7 +150,7 @@ export async function GET(req: Request): Promise<Response> {
       let deliveredToAny = false
       for (const sub of userSubs) {
         try {
-          await webpush.sendNotification(
+          await sendNotification(
             {
               endpoint: sub.endpoint,
               keys: { p256dh: sub.p256dh, auth: sub.auth },
