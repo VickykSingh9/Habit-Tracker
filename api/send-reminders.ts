@@ -93,8 +93,12 @@ export async function GET(req: Request): Promise<Response> {
       ])
 
     if (subErr || habitErr || userErr) {
-      console.error('Failed querying reminder data:', subErr || habitErr || userErr)
-      return Response.json({ ok: false, error: 'Database query failed.' }, { status: 500 })
+      const dbErr = subErr || habitErr || userErr
+      console.error('Failed querying reminder data:', dbErr)
+      return Response.json(
+        { ok: false, error: 'Database query failed.', detail: dbErr?.message ?? 'Unknown DB error' },
+        { status: 500 },
+      )
     }
 
     const tzByUser = new Map<string, string>()
