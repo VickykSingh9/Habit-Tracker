@@ -1,5 +1,9 @@
+import { createRequire } from 'node:module'
 import { createClient } from '@supabase/supabase-js'
-import webpush from 'web-push'
+import type webpushType from 'web-push'
+
+const require = createRequire(import.meta.url)
+const webpush = require('web-push') as typeof webpushType
 
 interface UserRow {
   id: string
