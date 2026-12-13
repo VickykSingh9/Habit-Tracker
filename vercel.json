@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/send-reminders",
+      "schedule": "0 9 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|favicon\\.svg|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
