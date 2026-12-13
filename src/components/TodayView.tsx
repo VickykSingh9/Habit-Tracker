@@ -1,9 +1,37 @@
-import { Bell, Check, ChevronRight, Flame, Plus, Sparkles } from 'lucide-react'
+import {
+  Bell,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Flame,
+  LayoutList,
+  List,
+  Plus,
+  Sparkles,
+} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { formatDisplayDate, formatLongDate, formatScheduleSummary, shiftDateString } from '../lib/dates'
 import { calculateHabitStats, isHabitScheduledOnDate } from '../lib/streaks'
 import type { CheckIn, Habit, HabitDraft, HabitSchedule } from '../types/habit'
 import { HabitIcon } from './HabitIcon'
 import { OnboardingCard } from './OnboardingCard'
+import { TodayCompactList } from './TodayCompactList'
+import { TodayMonthGrid } from './TodayMonthGrid'
+
+type TodayViewMode = 'cards' | 'compact' | 'month'
+
+const VIEW_MODE_STORAGE_KEY = 'cadence_today_view_mode_v1'
+
+function readStoredViewMode(): TodayViewMode {
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY)
+    if (saved === 'cards' || saved === 'compact' || saved === 'month') return saved
+  } catch {
+    // Ignore storage errors
+  }
+  return 'cards'
+}
 
 interface TodayViewProps {
   habits: Habit[]
@@ -34,6 +62,38 @@ export function TodayView({
   busyHabitId,
   creatingHabit,
 }: TodayViewProps) {
+  const [viewMode, setViewMode] = useState<TodayViewMode>(() => readStoredViewMode())
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const handlePointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
+
+  function selectViewMode(mode: TodayViewMode) {
+    setViewMode(mode)
+    setMenuOpen(false)
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode)
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   const activeHabits = habits.filter((h) => !h.archived)
 
   // Quick 3-day window allowed by PRD: Today, Yesterday, 2 days ago
@@ -69,46 +129,113 @@ export function TodayView({
 
   return (
     <div className="space-y-5">
-      {/* Header + 3-day backfill switcher */}
+      {/* Header + View Switcher Dropdown + 3-day backfill switcher */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              {formatDisplayDate(selectedDate, todayStr)}
+              {viewMode === 'cards' ? formatDisplayDate(selectedDate, todayStr) : 'Habits'}
             </p>
-            <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {formatLongDate(selectedDate)}
+            <h1 className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+              {viewMode === 'cards' ? formatLongDate(selectedDate) : formatLongDate(todayStr)}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-600 active:scale-[0.98]"
-          >
-            <Plus className="h-4 w-4" />
-            Add habit
-          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {/* View Mode Dropdown */}
+            {activeHabits.length > 0 && (
+              <div ref={menuRef} className="relative">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  aria-label="Switch habit view"
+                  onClick={() => setMenuOpen((o) => !o)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {viewMode === 'cards' ? (
+                    <LayoutList className="h-4 w-4" />
+                  ) : viewMode === 'compact' ? (
+                    <List className="h-4 w-4" />
+                  ) : (
+                    <CalendarDays className="h-4 w-4" />
+                  )}
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                </button>
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    {(
+                      [
+                        { id: 'cards', label: 'Cards', icon: LayoutList },
+                        { id: 'compact', label: 'Compact list', icon: List },
+                        { id: 'month', label: 'Month', icon: CalendarDays },
+                      ] as { id: TodayViewMode; label: string; icon: typeof LayoutList }[]
+                    ).map((item) => {
+                      const Icon = item.icon
+                      const active = viewMode === item.id
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          onClick={() => selectViewMode(item.id)}
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                            active
+                              ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                              : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="h-4 w-4" />
+                            {item.label}
+                          </span>
+                          {active && <Check className="h-4 w-4 text-emerald-500" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenAddModal}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-600 active:scale-[0.98] sm:px-3.5 sm:text-sm"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add</span>
+              <span className="hidden sm:inline">habit</span>
+            </button>
+          </div>
         </div>
 
-        <div className="inline-flex w-full rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800/80">
-          {dateOptions.map((opt) => {
-            const active = selectedDate === opt.date
-            return (
-              <button
-                key={opt.date}
-                type="button"
-                onClick={() => onSelectDate(opt.date)}
-                className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            )
-          })}
-        </div>
+        {viewMode === 'cards' && (
+          <div className="inline-flex w-full rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800/80">
+            {dateOptions.map((opt) => {
+              const active = selectedDate === opt.date
+              return (
+                <button
+                  key={opt.date}
+                  type="button"
+                  onClick={() => onSelectDate(opt.date)}
+                  className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Onboarding for brand new / zero-habit users */}
@@ -117,6 +244,26 @@ export function TodayView({
           onQuickAdd={onQuickCreate}
           onCustomAdd={onOpenAddModal}
           busy={creatingHabit}
+        />
+      ) : viewMode === 'compact' ? (
+        <TodayCompactList
+          habits={activeHabits}
+          schedulesByHabit={schedulesByHabit}
+          checkInDatesByHabit={checkInDatesByHabit}
+          todayStr={todayStr}
+          busyHabitId={busyHabitId}
+          onToggleCheckIn={onToggleCheckIn}
+          onOpenHabitDetail={onOpenHabitDetail}
+        />
+      ) : viewMode === 'month' ? (
+        <TodayMonthGrid
+          habits={activeHabits}
+          schedulesByHabit={schedulesByHabit}
+          checkInDatesByHabit={checkInDatesByHabit}
+          todayStr={todayStr}
+          busyHabitId={busyHabitId}
+          onToggleCheckIn={onToggleCheckIn}
+          onOpenHabitDetail={onOpenHabitDetail}
         />
       ) : (
         <>
