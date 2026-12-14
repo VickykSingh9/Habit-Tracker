@@ -206,6 +206,12 @@ drop policy if exists "check_ins_insert_own" on public.check_ins;
 create policy "check_ins_insert_own" on public.check_ins
   for insert to authenticated with check (public.is_within_backfill_window(habit_id, date));
 
+drop policy if exists "check_ins_update_own" on public.check_ins;
+create policy "check_ins_update_own" on public.check_ins
+  for update to authenticated
+  using (public.is_within_backfill_window(habit_id, date))
+  with check (public.is_within_backfill_window(habit_id, date));
+
 drop policy if exists "check_ins_delete_own" on public.check_ins;
 create policy "check_ins_delete_own" on public.check_ins
   for delete to authenticated using (public.is_within_backfill_window(habit_id, date));

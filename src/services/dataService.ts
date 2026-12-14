@@ -606,13 +606,26 @@ export async function toggleCheckIn(
     return null
   }
 
-  const { data: row, error } = await supabase
+  const { data: rows, error } = await supabase
     .from('check_ins')
-    .upsert({ habit_id: habitId, date }, { onConflict: 'habit_id,date' })
+    .upsert(
+      { habit_id: habitId, date },
+      { onConflict: 'habit_id,date', ignoreDuplicates: true },
+    )
     .select()
-    .single()
 
   if (error) throw error
+  let row = rows?.[0]
+  if (!row) {
+    const { data: existing, error: selErr } = await supabase
+      .from('check_ins')
+      .select()
+      .eq('habit_id', habitId)
+      .eq('date', date)
+      .single()
+    if (selErr) throw selErr
+    row = existing
+  }
   return {
     id: row.id,
     habitId: row.habit_id,
