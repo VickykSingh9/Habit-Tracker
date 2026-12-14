@@ -114,3 +114,32 @@ export function formatScheduleSummary(scheduleDays: number[]): string {
     .map((d) => names[d])
     .join(', ')
 }
+
+export type TimePeriod = 'AM' | 'PM'
+
+export function parse24HourTo12Hour(hhmm: string): {
+  hour12: number
+  minute: number
+  period: TimePeriod
+} {
+  if (!hhmm || !hhmm.includes(':')) {
+    return { hour12: 9, minute: 0, period: 'AM' }
+  }
+  const [hRaw, mRaw] = hhmm.split(':').map(Number)
+  const h = Number.isFinite(hRaw) ? ((hRaw % 24) + 24) % 24 : 9
+  const m = Number.isFinite(mRaw) ? ((mRaw % 60) + 60) % 60 : 0
+  const period: TimePeriod = h >= 12 ? 'PM' : 'AM'
+  const hour12 = h % 12 === 0 ? 12 : h % 12
+  return { hour12, minute: m, period }
+}
+
+export function format12HourTo24Hour(hour12: number, minute: number, period: TimePeriod): string {
+  let h24 = hour12 % 12
+  if (period === 'PM') h24 += 12
+  return `${String(h24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
+
+export function formatDisplayTime12h(hhmm: string): string {
+  const { hour12, minute, period } = parse24HourTo12Hour(hhmm)
+  return `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${period}`
+}

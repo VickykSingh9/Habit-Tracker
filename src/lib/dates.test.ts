@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   daysBetween,
+  format12HourTo24Hour,
+  formatDisplayTime12h,
   formatScheduleSummary,
   getLocalDateString,
   getMondayOfWeek,
   isWithinBackfillWindow,
+  parse24HourTo12Hour,
   shiftDateString,
 } from './dates'
 
@@ -43,5 +46,15 @@ describe('dates utilities', () => {
     expect(formatScheduleSummary([1, 2, 3, 4, 5])).toBe('Weekdays')
     expect(formatScheduleSummary([0, 6])).toBe('Weekends')
     expect(formatScheduleSummary([1, 3, 5])).toBe('Mon, Wed, Fri')
+  })
+
+  it('converts between 24h and 12h AM/PM formats accurately', () => {
+    expect(parse24HourTo12Hour('00:05')).toEqual({ hour12: 12, minute: 5, period: 'AM' })
+    expect(parse24HourTo12Hour('12:30')).toEqual({ hour12: 12, minute: 30, period: 'PM' })
+    expect(parse24HourTo12Hour('21:45')).toEqual({ hour12: 9, minute: 45, period: 'PM' })
+    expect(format12HourTo24Hour(12, 0, 'AM')).toBe('00:00')
+    expect(format12HourTo24Hour(12, 15, 'PM')).toBe('12:15')
+    expect(format12HourTo24Hour(9, 30, 'PM')).toBe('21:30')
+    expect(formatDisplayTime12h('23:30')).toBe('11:30 PM')
   })
 })

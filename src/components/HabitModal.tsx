@@ -1,7 +1,9 @@
-import { Archive, ArchiveRestore, Bell, Loader2, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Bell, Clock, Loader2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { ALL_DAYS, HABIT_COLORS, WEEKDAYS } from '../lib/constants'
+import { formatDisplayTime12h } from '../lib/dates'
 import type { Habit, HabitDraft } from '../types/habit'
+import { ClockTimePicker } from './ClockTimePicker'
 
 interface HabitModalProps {
   habit: Habit | null
@@ -23,6 +25,7 @@ export function HabitModal({
   const color = habit?.color ?? HABIT_COLORS[0].value
   const [scheduleDays, setScheduleDays] = useState<number[]>(habit?.scheduleDays ?? ALL_DAYS)
   const [reminderTime, setReminderTime] = useState(habit?.reminderTime ?? '')
+  const [clockOpen, setClockOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -218,29 +221,35 @@ export function HabitModal({
 
           {/* Reminder */}
           <div>
-            <label
-              htmlFor="habit-reminder"
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400"
-            >
+            <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
               Reminder time <span className="font-normal normal-case text-slate-400">(optional)</span>
-            </label>
+            </span>
             <div className="flex items-center gap-2">
-              <div className="relative flex flex-1 items-center rounded-xl border border-stone-200 bg-white px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-emerald-400">
-                <Bell className="mr-2.5 h-4 w-4 shrink-0 text-slate-400" />
-                <input
-                  id="habit-reminder"
-                  aria-label="Reminder time"
-                  type="time"
-                  value={reminderTime}
-                  onChange={(e) => setReminderTime(e.target.value)}
-                  className="w-full bg-transparent text-sm font-medium tabular-nums text-slate-900 outline-none dark:text-white dark:[color-scheme:dark]"
-                />
-              </div>
+              <button
+                id="habit-reminder"
+                type="button"
+                onClick={() => setClockOpen(true)}
+                className="flex flex-1 items-center justify-between rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left text-sm font-medium transition hover:border-stone-300 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Bell className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span
+                    className={`tabular-nums ${
+                      reminderTime
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-400 dark:text-slate-500'
+                    }`}
+                  >
+                    {reminderTime ? formatDisplayTime12h(reminderTime) : 'Set reminder time'}
+                  </span>
+                </span>
+                <Clock className="h-4 w-4 shrink-0 text-slate-400" />
+              </button>
               {reminderTime && (
                 <button
                   type="button"
                   onClick={() => setReminderTime('')}
-                  className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                  className="rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
                 >
                   Clear
                 </button>
@@ -334,6 +343,14 @@ export function HabitModal({
               )}
             </div>
           </div>
+        )}
+        {clockOpen && (
+          <ClockTimePicker
+            value={reminderTime}
+            accentColor={color}
+            onChange={(next) => setReminderTime(next)}
+            onClose={() => setClockOpen(false)}
+          />
         )}
       </div>
     </div>
