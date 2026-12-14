@@ -75,21 +75,21 @@ export function AuthScreen({ onEnterDemo, onAuthSuccess, externalError }: AuthSc
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-4 py-10 bg-slate-50 dark:bg-slate-950">
+    <div className="ambient-backdrop min-h-screen flex flex-col justify-center px-4 py-10 bg-[#f7f6f2] dark:bg-[#090b10]">
       <div className="mx-auto w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-sm">
-            <Check className="h-6 w-6 stroke-[2.5]" />
+          <div className="mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-[0_8px_24px_-4px_rgba(16,185,129,0.55)]">
+            <Check className="h-6 w-6 stroke-[2.75]" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display text-4xl tracking-tight text-slate-900 dark:text-white">
             Cadence
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            Log your habits in under 10 seconds. No clutter, no guilt.
+            Log your rituals in under 10 seconds. No clutter, no guilt.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card p-6">
           {isSupabaseConfigured ? (
             <>
               <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">

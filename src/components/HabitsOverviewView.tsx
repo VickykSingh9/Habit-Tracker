@@ -54,7 +54,10 @@ export function HabitsOverviewView({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
+            Analytics
+          </p>
+          <h1 className="font-display text-3xl tracking-tight text-slate-900 dark:text-white">
             Progress &amp; Habits
           </h1>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -73,7 +76,7 @@ export function HabitsOverviewView({
 
       {activeHabits.length > 0 && (
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card p-3.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               This week
             </p>
@@ -84,7 +87,7 @@ export function HabitsOverviewView({
               {overall.weekRate.completed}/{overall.weekRate.scheduled} due
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card p-3.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               This month
             </p>
@@ -95,7 +98,7 @@ export function HabitsOverviewView({
               {overall.monthRate.completed}/{overall.monthRate.scheduled} due
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="surface-card p-3.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Best streak
             </p>
@@ -151,7 +154,7 @@ export function HabitsOverviewView({
             return (
               <li
                 key={habit.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+                className="surface-card p-4 transition"
               >
                 {/* Header Row */}
                 <div className="flex items-start justify-between gap-2">

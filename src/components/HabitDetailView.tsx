@@ -104,15 +104,23 @@ export function HabitDetailView({
       </div>
 
       {/* Habit Header */}
-      <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div
+        className="surface-card flex items-center gap-3.5 p-4"
+        style={{
+          backgroundImage: `radial-gradient(85% 120% at 0% 0%, ${habit.color}22, transparent 70%)`,
+        }}
+      >
         <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
-          style={{ backgroundColor: habit.color }}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
+          style={{
+            backgroundColor: habit.color,
+            boxShadow: `0 6px 18px -4px ${habit.color}66`,
+          }}
         >
           <HabitIcon icon={habit.icon} className="h-6 w-6" />
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display truncate text-2xl tracking-tight text-slate-900 dark:text-white">
             {habit.name}
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -124,7 +132,7 @@ export function HabitDetailView({
 
       {/* Streaks */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             <Flame className="h-4 w-4 text-amber-500" />
             Current streak
@@ -137,7 +145,7 @@ export function HabitDetailView({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="surface-card p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             <Trophy className="h-4 w-4 text-emerald-500" />
             Best streak
@@ -160,7 +168,7 @@ export function HabitDetailView({
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            className="surface-card p-3.5 text-center"
           >
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {item.label}
@@ -176,7 +184,7 @@ export function HabitDetailView({
       </div>
 
       {/* Monthly History Calendar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card p-4">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-slate-400" />

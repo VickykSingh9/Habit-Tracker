@@ -12,14 +12,14 @@ interface OnboardingCardProps {
 
 export function OnboardingCard({ onQuickAdd, onCustomAdd, busy }: OnboardingCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="surface-card p-5">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
           <Sparkles className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Start your first habit in under a minute
+          <h2 className="font-display text-xl tracking-tight text-slate-900 dark:text-white">
+            Start your first ritual in under a minute
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Pick a starter routine below or create your own. You can customize days or pause anytime.

@@ -45,7 +45,7 @@ export function TodayMonthGrid({
   return (
     <div className="space-y-4">
       {/* Month selector bar */}
-      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card flex items-center justify-between px-3 py-2">
         <button
           type="button"
           aria-label="Previous month"
@@ -89,7 +89,7 @@ export function TodayMonthGrid({
           return (
             <li
               key={habit.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+              className="surface-card p-4"
             >
               {/* Card Header */}
               <div className="mb-3 flex items-center justify-between gap-2">

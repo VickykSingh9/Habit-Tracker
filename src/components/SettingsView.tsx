@@ -143,7 +143,10 @@ export function SettingsView({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
+          Preferences
+        </p>
+        <h1 className="font-display text-3xl tracking-tight text-slate-900 dark:text-white">
           Settings
         </h1>
         <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -152,7 +155,7 @@ export function SettingsView({
       </div>
 
       {/* Account Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
@@ -266,7 +269,7 @@ export function SettingsView({
       </div>
 
       {/* Theme */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card p-4">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Theme
         </h2>
@@ -300,7 +303,7 @@ export function SettingsView({
       </div>
 
       {/* Timezone */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card p-4">
         <label
           htmlFor="timezone-select"
           className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
@@ -326,7 +329,7 @@ export function SettingsView({
       </div>
 
       {/* Archived Habits */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="surface-card p-4">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Archived habits ({archivedHabits.length})
         </h2>

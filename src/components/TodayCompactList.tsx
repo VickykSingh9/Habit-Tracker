@@ -103,7 +103,7 @@ export function TodayCompactList({
           return (
             <li
               key={habit.id}
-              className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+              className="surface-card p-3.5"
             >
               {/* Habit header */}
               <div className="flex items-center justify-between gap-2">
