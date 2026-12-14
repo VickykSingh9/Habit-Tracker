@@ -1,6 +1,6 @@
 import { Archive, ArchiveRestore, Bell, Check, Loader2, Sparkles, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
-import { ALL_DAYS, HABIT_COLORS, HABIT_ICONS, QUICK_HABIT_TEMPLATES, WEEKDAYS } from '../lib/constants'
+import { ALL_DAYS, HABIT_COLORS, QUICK_HABIT_TEMPLATES, WEEKDAYS } from '../lib/constants'
 import { formatScheduleSummary } from '../lib/dates'
 import type { Habit, HabitDraft, HabitIconId } from '../types/habit'
 import { HabitIcon } from './HabitIcon'
@@ -229,74 +229,6 @@ export function HabitModal({
               placeholder="e.g., Read 20 pages before sleep"
               className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:border-emerald-400"
             />
-          </div>
-
-          {/* Icon */}
-          <div>
-            <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-              Icon
-            </span>
-            <div className="grid grid-cols-6 gap-2">
-              {HABIT_ICONS.map((item) => {
-                const selected = icon === item.id
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    title={item.label}
-                    onClick={() => setIcon(item.id)}
-                    className={`flex h-10 items-center justify-center rounded-xl border transition ${
-                      selected
-                        ? 'text-white shadow-sm'
-                        : 'border-stone-200 bg-white text-slate-500 hover:border-stone-300 hover:text-slate-800 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-white'
-                    }`}
-                    style={
-                      selected
-                        ? {
-                            backgroundColor: color,
-                            borderColor: color,
-                            boxShadow: `0 4px 14px -3px ${color}80`,
-                          }
-                        : undefined
-                    }
-                  >
-                    <HabitIcon icon={item.id} className="h-4 w-4" />
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Color */}
-          <div>
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-              Accent color
-            </span>
-            <div className="flex flex-wrap items-center gap-3">
-              {HABIT_COLORS.map((swatch) => {
-                const selected = color === swatch.value
-                return (
-                  <button
-                    key={swatch.value}
-                    type="button"
-                    title={swatch.name}
-                    aria-label={swatch.name}
-                    onClick={() => setColor(swatch.value)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
-                      selected
-                        ? 'scale-110 ring-2 ring-slate-900 ring-offset-2 ring-offset-[#fcfbf8] dark:ring-white dark:ring-offset-[#0e1118]'
-                        : 'opacity-85 hover:scale-105 hover:opacity-100'
-                    }`}
-                    style={{
-                      backgroundColor: swatch.value,
-                      boxShadow: selected ? `0 4px 14px ${swatch.value}66` : undefined,
-                    }}
-                  >
-                    {selected && <Check className="h-3.5 w-3.5 stroke-[3] text-white" />}
-                  </button>
-                )
-              })}
-            </div>
           </div>
 
           {/* Schedule */}
