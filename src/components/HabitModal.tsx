@@ -1,8 +1,8 @@
-import { Archive, ArchiveRestore, Bell, Check, Loader2, Sparkles, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Bell, Check, Loader2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
-import { ALL_DAYS, HABIT_COLORS, QUICK_HABIT_TEMPLATES, WEEKDAYS } from '../lib/constants'
+import { ALL_DAYS, HABIT_COLORS, WEEKDAYS } from '../lib/constants'
 import { formatScheduleSummary } from '../lib/dates'
-import type { Habit, HabitDraft, HabitIconId } from '../types/habit'
+import type { Habit, HabitDraft } from '../types/habit'
 import { HabitIcon } from './HabitIcon'
 
 interface HabitModalProps {
@@ -21,8 +21,8 @@ export function HabitModal({
   onDelete,
 }: HabitModalProps) {
   const [name, setName] = useState(habit?.name ?? '')
-  const [icon, setIcon] = useState<HabitIconId>(habit?.icon ?? 'sparkles')
-  const [color, setColor] = useState(habit?.color ?? HABIT_COLORS[0].value)
+  const icon = habit?.icon ?? 'sparkles'
+  const color = habit?.color ?? HABIT_COLORS[0].value
   const [scheduleDays, setScheduleDays] = useState<number[]>(habit?.scheduleDays ?? ALL_DAYS)
   const [reminderTime, setReminderTime] = useState(habit?.reminderTime ?? '')
   const [saving, setSaving] = useState(false)
@@ -33,15 +33,6 @@ export function HabitModal({
   const isDaily = sortedScheduleKey === '0,1,2,3,4,5,6'
   const isWeekdays = sortedScheduleKey === '1,2,3,4,5'
   const isWeekends = sortedScheduleKey === '0,6'
-
-  function applyTemplate(tpl: HabitDraft) {
-    setName(tpl.name)
-    setIcon(tpl.icon)
-    setColor(tpl.color)
-    setScheduleDays(tpl.scheduleDays)
-    setReminderTime(tpl.reminderTime ?? '')
-    setError(null)
-  }
 
   function toggleDay(day: number) {
     setError(null)
@@ -175,32 +166,6 @@ export function HabitModal({
             </span>
           </div>
         </div>
-
-        {/* Quick ideas when creating */}
-        {!habit && (
-          <div className="mb-4">
-            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-              <Sparkles className="h-3 w-3 text-emerald-500" />
-              Quick ideas
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_HABIT_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.name}
-                  type="button"
-                  onClick={() => applyTemplate(tpl)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-stone-300 hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: tpl.color }}
-                  />
-                  {tpl.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
