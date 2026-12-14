@@ -1,9 +1,7 @@
-import { Archive, ArchiveRestore, Bell, Check, Loader2, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Bell, Loader2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { ALL_DAYS, HABIT_COLORS, WEEKDAYS } from '../lib/constants'
-import { formatScheduleSummary } from '../lib/dates'
 import type { Habit, HabitDraft } from '../types/habit'
-import { HabitIcon } from './HabitIcon'
 
 interface HabitModalProps {
   habit: Habit | null
@@ -129,42 +127,6 @@ export function HabitModal({
           >
             <X className="h-4 w-4" />
           </button>
-        </div>
-
-        {/* Live Preview Banner */}
-        <div
-          className="relative mb-5 overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-3.5 transition-all dark:border-white/10 dark:bg-white/[0.04]"
-          style={{
-            backgroundImage: `radial-gradient(90% 120% at 0% 0%, ${color}24, transparent 70%)`,
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition-colors"
-              style={{ backgroundColor: color, boxShadow: `0 6px 18px -4px ${color}66` }}
-            >
-              <HabitIcon icon={icon} className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                {name.trim() || 'Your daily ritual'}
-              </p>
-              <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>{formatScheduleSummary(scheduleDays)}</span>
-                {reminderTime && (
-                  <span className="inline-flex items-center gap-1">
-                    · <Bell className="h-3 w-3" /> {reminderTime}
-                  </span>
-                )}
-              </div>
-            </div>
-            <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-dashed text-slate-300 dark:border-white/20"
-              aria-hidden="true"
-            >
-              <Check className="h-3.5 w-3.5 opacity-40" />
-            </span>
-          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
