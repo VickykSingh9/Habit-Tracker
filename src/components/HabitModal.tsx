@@ -13,8 +13,6 @@ interface HabitModalProps {
   onDelete?: (habit: Habit) => Promise<void>
 }
 
-const REMINDER_PRESETS = ['08:00', '13:00', '20:00', '22:00']
-
 export function HabitModal({
   habit,
   onClose,
@@ -27,9 +25,6 @@ export function HabitModal({
   const [color, setColor] = useState(habit?.color ?? HABIT_COLORS[0].value)
   const [scheduleDays, setScheduleDays] = useState<number[]>(habit?.scheduleDays ?? ALL_DAYS)
   const [reminderTime, setReminderTime] = useState(habit?.reminderTime ?? '')
-  const [showCustomTime, setShowCustomTime] = useState(() =>
-    Boolean(habit?.reminderTime && !REMINDER_PRESETS.includes(habit.reminderTime)),
-  )
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -45,9 +40,6 @@ export function HabitModal({
     setColor(tpl.color)
     setScheduleDays(tpl.scheduleDays)
     setReminderTime(tpl.reminderTime ?? '')
-    setShowCustomTime(
-      Boolean(tpl.reminderTime && !REMINDER_PRESETS.includes(tpl.reminderTime)),
-    )
     setError(null)
   }
 
@@ -299,74 +291,34 @@ export function HabitModal({
 
           {/* Reminder */}
           <div>
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-              Reminder <span className="font-normal normal-case text-slate-400">(optional)</span>
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setReminderTime('')
-                  setShowCustomTime(false)
-                }}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                  !reminderTime && !showCustomTime
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
-                    : 'border-stone-200 bg-white text-slate-600 hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300'
-                }`}
-              >
-                Off
-              </button>
-              {REMINDER_PRESETS.map((preset) => {
-                const active = reminderTime === preset && !showCustomTime
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => {
-                      setReminderTime(preset)
-                      setShowCustomTime(false)
-                    }}
-                    className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold tabular-nums transition ${
-                      active
-                        ? 'border-transparent text-white'
-                        : 'border-stone-200 bg-white text-slate-600 hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300'
-                    }`}
-                    style={active ? { backgroundColor: color } : undefined}
-                  >
-                    {preset}
-                  </button>
-                )
-              })}
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCustomTime(true)
-                  if (!reminderTime) setReminderTime('09:00')
-                }}
-                className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
-                  showCustomTime
-                    ? 'border-transparent text-white'
-                    : 'border-stone-200 bg-white text-slate-600 hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300'
-                }`}
-                style={showCustomTime ? { backgroundColor: color } : undefined}
-              >
-                Custom
-              </button>
-            </div>
-
-            {showCustomTime && (
-              <div className="mt-2.5 flex items-center gap-2">
+            <label
+              htmlFor="habit-reminder"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400"
+            >
+              Reminder time <span className="font-normal normal-case text-slate-400">(optional)</span>
+            </label>
+            <div className="flex items-center gap-2">
+              <div className="relative flex flex-1 items-center rounded-xl border border-stone-200 bg-white px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-emerald-400">
+                <Bell className="mr-2.5 h-4 w-4 shrink-0 text-slate-400" />
                 <input
                   id="habit-reminder"
-                  aria-label="Custom reminder time"
+                  aria-label="Reminder time"
                   type="time"
                   value={reminderTime}
                   onChange={(e) => setReminderTime(e.target.value)}
-                  className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 outline-none focus:border-emerald-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+                  className="w-full bg-transparent text-sm font-medium tabular-nums text-slate-900 outline-none dark:text-white dark:[color-scheme:dark]"
                 />
               </div>
-            )}
+              {reminderTime && (
+                <button
+                  type="button"
+                  onClick={() => setReminderTime('')}
+                  className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
 
           {error && (
