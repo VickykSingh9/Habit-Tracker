@@ -272,6 +272,17 @@ export async function loadAppDataset(
       .single()
     if (insertErr) throw insertErr
     userRow = inserted
+  } else {
+    const detectedTz = detectBrowserTimezone()
+    if ((!userRow.timezone || userRow.timezone === 'UTC') && detectedTz !== 'UTC') {
+      const { error: tzErr } = await supabase
+        .from('users')
+        .update({ timezone: detectedTz })
+        .eq('id', authUser.id)
+      if (!tzErr) {
+        userRow = { ...userRow, timezone: detectedTz }
+      }
+    }
   }
 
   const [habitsRes, schedulesRes, checkInsRes] = await Promise.all([

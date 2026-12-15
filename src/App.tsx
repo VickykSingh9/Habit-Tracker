@@ -1,4 +1,4 @@
-import { BarChart3, CalendarCheck2, Check, Settings, WifiOff } from 'lucide-react'
+import { BarChart3, Bell, CalendarCheck2, Check, Settings, Smartphone, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { AuthScreen } from './components/AuthScreen'
 import { HabitDetailView } from './components/HabitDetailView'
@@ -9,10 +9,13 @@ import { TodayView } from './components/TodayView'
 import { getLocalDateString } from './lib/dates'
 import { getErrorMessage } from './lib/errors'
 import {
+  enableNotificationsAndPush,
   findDueRemindersNow,
   getNotificationPermission,
+  hasActivePushSubscription,
   markReminderSentLocally,
   sendTestNotification,
+  syncExistingPushSubscription,
 } from './lib/notifications'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import { captureError } from './lib/telemetry'
@@ -55,6 +58,8 @@ export function App() {
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
   )
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+  const [pushReady, setPushReady] = useState(true)
+  const [bannerDismissed, setBannerDismissed] = useState(false)
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('today')
   const [detailHabitId, setDetailHabitId] = useState<string | null>(null)
@@ -157,9 +162,21 @@ export function App() {
     }
   }, [])
 
-  // Progressive in-session reminder check every 30s when permission is granted
+  // Progressive in-session reminder check every 30s + silent push subscription sync
   useEffect(() => {
-    if (!dataset || getNotificationPermission() !== 'granted') return
+    if (!dataset) return
+
+    if (getNotificationPermission() === 'granted') {
+      void syncExistingPushSubscription(dataset.profile)
+        .then(() => setPushReady(true))
+        .catch(() => {})
+    } else {
+      void hasActivePushSubscription(dataset.profile)
+        .then((active) => setPushReady(active))
+        .catch(() => setPushReady(false))
+    }
+
+    if (getNotificationPermission() !== 'granted') return
 
     const checkReminders = () => {
       const today = getLocalDateString(dataset.profile.timezone)
@@ -173,7 +190,7 @@ export function App() {
       )
       for (const habit of due) {
         if (markReminderSentLocally(habit.id, today)) {
-          void sendTestNotification(`Habit Reminder: ${habit.name}`, 'Tap to log your habit in 1 tap.')
+          void sendTestNotification(habit.name, 'Time for your habit — tap to check it off.')
         }
       }
     }
@@ -182,6 +199,17 @@ export function App() {
     const timer = window.setInterval(checkReminders, 30_000)
     return () => window.clearInterval(timer)
   }, [dataset])
+
+  async function handleEnableNotificationsQuick() {
+    if (!dataset) return
+    try {
+      await enableNotificationsAndPush(dataset.profile)
+      setPushReady(true)
+      setBannerDismissed(true)
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, 'Could not enable notifications.'))
+    }
+  }
 
   async function handleInstallPwa() {
     if (!installPrompt) return
@@ -236,6 +264,16 @@ export function App() {
               }
             : prev,
         )
+      }
+
+      // Like a normal app: prompt for notifications right when saving a habit with a reminder
+      if (draft.reminderTime && getNotificationPermission() === 'default') {
+        try {
+          await enableNotificationsAndPush(dataset.profile)
+          setPushReady(true)
+        } catch {
+          // User dismissed or declined; banner remains available
+        }
       }
     } finally {
       setCreatingHabit(false)
@@ -421,10 +459,21 @@ export function App() {
           </button>
 
           {/* Desktop Segmented Navigation */}
-          <nav
-            className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-white/80 p-1 backdrop-blur-md sm:flex dark:border-white/[0.08] dark:bg-white/[0.04]"
-            aria-label="Primary navigation"
-          >
+          <div className="flex items-center gap-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={() => void handleInstallPwa()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                Install
+              </button>
+            )}
+            <nav
+              className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-white/80 p-1 backdrop-blur-md sm:flex dark:border-white/[0.08] dark:bg-white/[0.04]"
+              aria-label="Primary navigation"
+            >
             {(
               [
                 { id: 'today', label: 'Today' },
@@ -451,7 +500,8 @@ export function App() {
                 </button>
               )
             })}
-          </nav>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -465,6 +515,44 @@ export function App() {
             </span>
           </div>
         )}
+
+        {!bannerDismissed &&
+          !pushReady &&
+          getNotificationPermission() !== 'unsupported' &&
+          getNotificationPermission() !== 'denied' &&
+          dataset.habits.some((h) => !h.archived && Boolean(h.reminderTime)) && (
+            <div className="surface-card mb-4 flex items-center justify-between gap-3 p-3.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  <Bell className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                    Turn on reminder notifications
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Get notified at your scheduled time even when the app is closed.
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleEnableNotificationsQuick()}
+                  className="rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-400"
+                >
+                  Allow
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBannerDismissed(true)}
+                  className="rounded-lg px-2 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                >
+                  Later
+                </button>
+              </div>
+            </div>
+          )}
 
         {errorBanner && (
           <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">

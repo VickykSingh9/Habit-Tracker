@@ -145,8 +145,8 @@ export async function GET(req: Request): Promise<Response> {
       if (existingCheckIn || existingLog) continue
 
       const payload = JSON.stringify({
-        title: `Cadence: ${habit.name}`,
-        body: 'Due today — tap to check it off in 1 second.',
+        title: habit.name,
+        body: 'Time for your habit — tap to check it off.',
         url: '/',
         tag: `habit-${habit.id}-${local.date}`,
       })

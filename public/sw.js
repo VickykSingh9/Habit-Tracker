@@ -1,5 +1,12 @@
-const CACHE_NAME = 'cadence-pwa-v2'
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg']
+const CACHE_NAME = 'cadence-pwa-v3'
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+]
 
 self.addEventListener('install', (event) => {
   const isLocalDev =
@@ -29,7 +36,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
-  // Never intercept dev-server files, API endpoints, or cross-origin requests
   const isLocalDev = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
   if (
     isLocalDev ||
@@ -88,9 +94,11 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/favicon.svg',
-      badge: '/favicon.svg',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
       tag: payload.tag,
+      renotify: true,
+      vibrate: [100, 50, 100],
       data: { url: payload.url || '/' },
     }),
   )

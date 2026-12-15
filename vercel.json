@@ -8,7 +8,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|favicon\\.svg|assets/).*)",
+      "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|favicon\\.svg|icon-192\\.png|icon-512\\.png|assets/).*)",
       "destination": "/index.html"
     }
   ]

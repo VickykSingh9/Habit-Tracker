@@ -86,6 +86,16 @@ export async function enableNotificationsAndPush(
     throw new Error('Notification permission was declined. Enable it in browser settings.')
   }
 
+  return syncExistingPushSubscription(profile)
+}
+
+export async function syncExistingPushSubscription(
+  profile: UserProfile,
+): Promise<{ mode: 'webpush' | 'local' }> {
+  if (!isNotificationSupported() || Notification.permission !== 'granted') {
+    return { mode: 'local' }
+  }
+
   if (profile.isDemo || !isSupabaseConfigured || !supabase) {
     localStorage.setItem(DEMO_PUSH_KEY, 'true')
     return { mode: 'local' }
@@ -155,14 +165,14 @@ export async function sendTestNotification(title: string, body: string): Promise
   if (reg && 'showNotification' in reg) {
     await reg.showNotification(title, {
       body,
-      icon: '/favicon.svg',
-      badge: '/favicon.svg',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
       tag: 'cadence-test-reminder',
     })
     return
   }
 
-  new Notification(title, { body, icon: '/favicon.svg' })
+  new Notification(title, { body, icon: '/icon-192.png' })
 }
 
 export function getLocalTimeHHMM(timezone: string, now: Date = new Date()): string {
