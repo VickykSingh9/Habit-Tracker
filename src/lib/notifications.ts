@@ -128,7 +128,7 @@ export async function syncExistingPushSubscription(
       auth,
       user_agent: navigator.userAgent.slice(0, 200),
     },
-    { onConflict: 'endpoint' },
+    { onConflict: 'endpoint', ignoreDuplicates: true },
   )
 
   if (error) throw error

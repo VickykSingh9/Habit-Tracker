@@ -186,7 +186,7 @@ export function App() {
         dataset.checkIns,
         dataset.profile.timezone,
         new Date(),
-        1,
+        5,
       )
       for (const habit of due) {
         if (markReminderSentLocally(habit.id, today)) {
